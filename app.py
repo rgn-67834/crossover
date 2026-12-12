@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from pydantic import BaseModel
 
 from auth import create_access_token, get_current_user, hash_password, verify_password
@@ -73,6 +73,13 @@ def _bust(user_id: int) -> None:
 def root():
     content = Path("static/index.html").read_text(encoding="utf-8")
     return HTMLResponse(content=content, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/og-image.png", include_in_schema=False)
+def og_image():
+    # Link preview image read by LinkedIn, Slack, X and others (see og:image in index.html)
+    return FileResponse("static/og-image.png", media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=86400"})
 
 
 # ---------------------------------------------------------------------------
